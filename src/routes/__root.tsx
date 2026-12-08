@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -127,13 +128,32 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <BriefProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
+        <RootContent />
         <Toaster position="bottom-right" />
       </BriefProvider>
     </QueryClientProvider>
+  );
+}
+
+
+function RootContent() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  const isStandalonePage =
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/register";
+
+  if (isStandalonePage) {
+    return <Outlet />;
+  }
+
+  return (
+    <AppShell>
+      <Outlet />
+    </AppShell>
   );
 }
