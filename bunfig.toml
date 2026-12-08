@@ -1,0 +1,6 @@
+
+[install]
+saveTextLockfile = true
+
+# Skip package versions published less than 24 hours ago.
+minimumReleaseAge = 86400
