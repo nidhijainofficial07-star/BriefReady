@@ -12,9 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalysisRouteImport } from './routes/analysis'
 import { Route as BriefsRouteImport } from './routes/briefs'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as HelpSupportRouteImport } from './routes/help-support'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as NewAnalysisRouteImport } from './routes/new-analysis'
 import { Route as ProjectBriefRouteImport } from './routes/project-brief'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SettingsRouteImport } from './routes/settings'
 
 const IndexRoute = IndexRouteImport.update({
@@ -32,9 +36,24 @@ const BriefsRoute = BriefsRouteImport.update({
   path: '/briefs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpSupportRoute = HelpSupportRouteImport.update({
+  id: '/help-support',
+  path: '/help-support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewAnalysisRoute = NewAnalysisRouteImport.update({
@@ -47,6 +66,11 @@ const ProjectBriefRoute = ProjectBriefRouteImport.update({
   path: '/project-brief',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -57,18 +81,26 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analysis': typeof AnalysisRoute
   '/briefs': typeof BriefsRoute
+  '/dashboard': typeof DashboardRoute
+  '/help-support': typeof HelpSupportRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/new-analysis': typeof NewAnalysisRoute
   '/project-brief': typeof ProjectBriefRoute
+  '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analysis': typeof AnalysisRoute
   '/briefs': typeof BriefsRoute
+  '/dashboard': typeof DashboardRoute
+  '/help-support': typeof HelpSupportRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/new-analysis': typeof NewAnalysisRoute
   '/project-brief': typeof ProjectBriefRoute
+  '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRoutesById {
@@ -76,9 +108,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/analysis': typeof AnalysisRoute
   '/briefs': typeof BriefsRoute
+  '/dashboard': typeof DashboardRoute
+  '/help-support': typeof HelpSupportRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/new-analysis': typeof NewAnalysisRoute
   '/project-brief': typeof ProjectBriefRoute
+  '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
@@ -87,27 +123,39 @@ export interface FileRouteTypes {
     | '/'
     | '/analysis'
     | '/briefs'
+    | '/dashboard'
+    | '/help-support'
     | '/how-it-works'
+    | '/login'
     | '/new-analysis'
     | '/project-brief'
+    | '/register'
     | '/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/analysis'
     | '/briefs'
+    | '/dashboard'
+    | '/help-support'
     | '/how-it-works'
+    | '/login'
     | '/new-analysis'
     | '/project-brief'
+    | '/register'
     | '/settings'
   id:
     | '__root__'
     | '/'
     | '/analysis'
     | '/briefs'
+    | '/dashboard'
+    | '/help-support'
     | '/how-it-works'
+    | '/login'
     | '/new-analysis'
     | '/project-brief'
+    | '/register'
     | '/settings'
   fileRoutesById: FileRoutesById
 }
@@ -115,9 +163,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalysisRoute: typeof AnalysisRoute
   BriefsRoute: typeof BriefsRoute
+  DashboardRoute: typeof DashboardRoute
+  HelpSupportRoute: typeof HelpSupportRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  LoginRoute: typeof LoginRoute
   NewAnalysisRoute: typeof NewAnalysisRoute
   ProjectBriefRoute: typeof ProjectBriefRoute
+  RegisterRoute: typeof RegisterRoute
   SettingsRoute: typeof SettingsRoute
 }
 
@@ -144,11 +196,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BriefsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help-support': {
+      id: '/help-support'
+      path: '/help-support'
+      fullPath: '/help-support'
+      preLoaderRoute: typeof HelpSupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how-it-works': {
       id: '/how-it-works'
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/new-analysis': {
@@ -165,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectBriefRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -179,9 +259,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalysisRoute: AnalysisRoute,
   BriefsRoute: BriefsRoute,
+  DashboardRoute: DashboardRoute,
+  HelpSupportRoute: HelpSupportRoute,
   HowItWorksRoute: HowItWorksRoute,
+  LoginRoute: LoginRoute,
   NewAnalysisRoute: NewAnalysisRoute,
   ProjectBriefRoute: ProjectBriefRoute,
+  RegisterRoute: RegisterRoute,
   SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport

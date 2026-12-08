@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import {
   Bell,
@@ -13,11 +13,12 @@ import {
   Settings,
   Sparkles,
   X,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBriefStore } from "./store";
 const navigation = [
-  { label: "Dashboard", to: "/" as const, icon: LayoutDashboard },
+  { label: "Dashboard", to: "/dashboard" as const, icon: LayoutDashboard },
   { label: "New Analysis", to: "/new-analysis" as const, icon: Plus },
   { label: "My Briefs", to: "/briefs" as const, icon: FileText },
   { label: "How It Works", to: "/how-it-works" as const, icon: CircleHelp },
@@ -28,7 +29,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobile, setMobile] = useState(false),
     [collapsed, setCollapsed] = useState(false),
     [notifications, setNotifications] = useState(false);
-  const { profile, storageError } = useBriefStore();
+  const { profile, storageError, logout, isAuthenticated } = useBriefStore();
+const navigate = useNavigate();
   const title =
     navigation.find((n) => n.to === pathname)?.label ??
     (pathname === "/analysis" ? "Analysis Results" : "Project Brief");
@@ -48,9 +50,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside
         className={`app-sidebar ${!mobile ? "mobile-hidden" : ""} ${collapsed ? "collapsed" : ""}`}
       >
-        <Link
-          to="/"
-          className="mb-10 flex items-center gap-10 px-3"
+<Link
+  to="/dashboard"
+  className="mb-10 flex items-center gap-10 px-3"
           onClick={() => setMobile(false)}
         >
           <span className="flex items-center gap-2.5">
@@ -91,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             variant="ghost"
             className="mb-5 w-full justify-start text-muted-foreground"
           >
-            <Link to="/how-it-works" onClick={() => setMobile(false)}>
+            <Link to="/help-support" onClick={() => setMobile(false)}>
               <CircleHelp />
               <span className="nav-label">Help & support</span>
             </Link>
@@ -166,14 +168,34 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             )}
             <div className="h-6 border-l" />
-            <Button asChild variant="ghost" className="px-0">
-              <Link to="/settings" aria-label="Account settings">
-                <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-xs text-primary">
-                  {initials}
-                </span>
-                <ChevronDown size={14} />
-              </Link>
-            </Button>
+            <div className="flex items-center gap-2">
+  <Button asChild variant="ghost" className="px-0">
+    <Link to="/settings" aria-label="Account settings">
+      <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-xs text-primary">
+        {initials}
+      </span>
+      <ChevronDown size={14} />
+    </Link>
+  </Button>
+
+  {isAuthenticated ? (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => {
+        logout();
+      navigate({ to: "/" });
+      }}
+    >
+      <LogOut size={16} />
+      <span className="hidden sm:inline">Logout</span>
+    </Button>
+  ) : (
+    <Button asChild variant="outline" size="sm">
+      <Link to="/login">Sign in</Link>
+    </Button>
+  )}
+</div>
           </div>
         </header>
         {storageError && (
