@@ -115,18 +115,105 @@ async function hashPassword(password: string, saltHex: string) {
   return toHex(bits);
 }
 
+
+function isRecord(value: unknown): value is Record<string, any> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeWorkspace(value: unknown): Workspace {
+  const saved = isRecord(value) ? value : {};
+
+  const profile: Profile = {
+    ...defaultProfile,
+    ...(isRecord(saved['profile']) ? saved['profile'] : {}),
+  };
+
+  return {
+    profile,
+    analyses: Array.isArray(saved['analyses']) ? saved['analyses'] : [],
+    currentId:
+      typeof saved['currentId'] === "string" ? saved['currentId'] : "",
+  };
+}
+
+function normalizeAccount(value: unknown): Account | null {
+  if (!isRecord(value)) return null;
+
+  if (
+    typeof value['id'] !== "string" ||
+    typeof value['email'] !== "string" ||
+    typeof value['passwordSalt'] !== "string" ||
+    typeof value['passwordHash'] !== "string"
+  ) {
+    return null;
+  }
+
+  return {
+    ...value,
+    ...normalizeWorkspace(value),
+    id: value['id'],
+    email: value['email'],
+    name: typeof value['name'] === "string" ? value['name'] : "",
+    passwordSalt: value['passwordSalt'],
+    passwordHash: value['passwordHash'],
+  } as Account;
+}
+
+
+
 function loadInitialData(): PersistedData {
   const saved = localStorage.getItem(STORAGE_KEY);
 
   if (saved) {
-    const parsed = JSON.parse(saved) as PersistedData;
+    try {
+      const parsed: unknown = JSON.parse(saved);
 
-    if (
-      parsed.version === 1 &&
-      parsed.guest &&
-      Array.isArray(parsed.accounts)
-    ) {
-      return parsed;
+      if (isRecord(parsed) && parsed['version'] === 1) {
+        const rawAccounts = Array.isArray(parsed['accounts'])
+          ? parsed['accounts']
+          : [];
+
+        // Preserve the original data before repairing malformed structures.
+        const hasInvalidWorkspace =
+          !isRecord(parsed['guest']) ||
+          !Array.isArray(parsed['guest']['analyses']) ||
+          rawAccounts.some(
+            (account) =>
+              !isRecord(account) ||
+              !Array.isArray(account['analyses']),
+          );
+
+        if (
+          hasInvalidWorkspace &&
+          !localStorage.getItem(`${STORAGE_KEY}-recovery-backup`)
+        ) {
+          localStorage.setItem(
+            `${STORAGE_KEY}-recovery-backup`,
+            saved,
+          );
+        }
+
+        const accounts = rawAccounts
+          .map(normalizeAccount)
+          .filter((account): account is Account => account !== null);
+
+        const activeAccountId =
+          typeof parsed['activeAccountId'] === "string" &&
+          accounts.some(
+            (account) => account.id === parsed['activeAccountId'],
+          )
+            ? parsed['activeAccountId']
+            : null;
+
+        return {
+          version: 1,
+          guest: normalizeWorkspace(parsed['guest']),
+          accounts,
+          activeAccountId,
+        };
+      }
+    } catch (error) {
+      console.error("Could not load saved BriefReady data:", error);
     }
   }
 
@@ -134,18 +221,18 @@ function loadInitialData(): PersistedData {
   const legacy = localStorage.getItem(LEGACY_KEY);
 
   if (legacy) {
-    const old = JSON.parse(legacy);
+    try {
+      const old: unknown = JSON.parse(legacy);
 
-    if (Array.isArray(old.analyses)) {
-      data.guest.analyses = old.analyses;
-    }
+      if (isRecord(old)) {
+        data.guest = normalizeWorkspace(old);
 
-    if (old.profile) {
-      data.guest.profile = old.profile;
-    }
-
-    if (typeof old.currentId === "string") {
-      data.guest.currentId = old.currentId;
+        if (Array.isArray(old['analyses'])) {
+          data.guest.analyses = old['analyses'];
+        }
+      }
+    } catch (error) {
+      console.error("Could not load legacy BriefReady data:", error);
     }
   } else {
     data.guest.analyses = demoAnalyses;
@@ -154,6 +241,7 @@ function loadInitialData(): PersistedData {
 
   return data;
 }
+
 
 export function BriefProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<PersistedData>(createDefaultData);
@@ -184,7 +272,14 @@ export function BriefProvider({ children }: { children: ReactNode }) {
     (account) => account.id === data.activeAccountId,
   );
 
-  const workspace: Workspace = activeAccount ?? data.guest;
+  const rawWorkspace = activeAccount ?? data.guest;
+
+const workspace: Workspace = {
+  ...rawWorkspace,
+  analyses: Array.isArray(rawWorkspace.analyses)
+    ? rawWorkspace.analyses
+    : [],
+};
 
   function updateWorkspace(update: (previous: Workspace) => Workspace) {
     setData((previous) => {
@@ -221,10 +316,15 @@ export function BriefProvider({ children }: { children: ReactNode }) {
     }));
   }
 
-  function importBackup(backup: {
+  
+function importBackup(backup: {
   profile: Profile;
   analyses: Analysis[];
 }) {
+  if (!Array.isArray(backup.analyses)) {
+    throw new Error("Invalid backup: analyses must be an array.");
+  }
+
   updateWorkspace((previous) => ({
     ...previous,
     profile: backup.profile,
@@ -232,6 +332,7 @@ export function BriefProvider({ children }: { children: ReactNode }) {
     currentId: backup.analyses[0]?.id ?? "",
   }));
 }
+
 
   function setProfile(profile: Profile) {
     updateWorkspace((previous) => ({ ...previous, profile }));
